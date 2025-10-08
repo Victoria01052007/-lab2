@@ -1,0 +1,154 @@
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// class SIM CARD
+class SIMCard {
+private:
+    char* number;
+public:
+    SIMCard(const char* num = "Unknown") {
+        number = new char[strlen(num) + 1];
+        strcpy(number, num);
+        cout << "SIMCard created.\n";
+    }
+    ~SIMCard() {
+        cout << "SIMCard destroyed.\n";
+        delete[] number;
+    }
+    void setNumber(const char* num) {
+        delete[] number; 
+        number = new char[strlen(num) + 1];
+        strcpy(number, num);
+    }
+    const char* getNumber() const { return number; }
+    void show() const { cout << "SIM number: " << number << endl; }
+};
+
+// class ACCOUNT
+class Account {
+private:
+    double balance;
+public:
+    Account(double bal = 0.0) {
+        balance = bal;
+        cout << "Account created.\n";
+    }
+    ~Account() {
+        cout << "Account destroyed.\n";
+    }
+    void setBalance(double bal) { balance = bal; }
+    double getBalance() const { return balance; }
+    void show() const { cout << "Balance: " << balance << " UAH" << endl; }
+    void recharge(double amount) { balance += amount; }
+    bool pay(double amount) {
+        if (balance >= amount) {
+            balance -= amount;
+            return true;
+        }
+        return false;
+    }
+};
+
+// class PHONE BOOK
+class PhoneBook {
+private:
+    char* name;
+    char* number;
+public:
+    PhoneBook(const char* n = "NoName", const char* num = "NoNumber") {
+        name = new char[strlen(n) + 1];
+        strcpy(name, n);
+        number = new char[strlen(num) + 1];
+        strcpy(number, num);
+        cout << "PhoneBook created.\n";
+    }
+    ~PhoneBook() {
+        cout << "PhoneBook destroyed.\n";
+        delete[] name;
+        delete[] number;
+    }
+    void setContact(const char* n, const char* num) {
+        delete[] name;
+        delete[] number;
+        name = new char[strlen(n) + 1];
+        strcpy(name, n);
+        number = new char[strlen(num) + 1];
+        strcpy(number, num);
+    }
+    const char* getName() const { return name; }
+    const char* getNumber() const { return number; }
+    void show() const { cout << "Contact: " << name << " | " << number << endl; }
+};
+
+// class MOBILEPHONE
+class MobilePhone {
+private:
+    SIMCard* sim;
+    Account* acc;
+    PhoneBook* pb;
+    double costPerCall;
+public:
+    MobilePhone(const char* simNum, double bal, const char* name, const char* num, double cost) {
+        sim = new SIMCard(simNum);
+        acc = new Account(bal);
+        pb = new PhoneBook(name, num);
+        costPerCall = cost;
+        cout << "MobilePhone created.\n";
+    }
+    ~MobilePhone() {
+        delete sim;
+        delete acc;
+        delete pb;
+        cout << "MobilePhone destroyed.\n";
+    }
+    void setCostPerCall(double cost) { costPerCall = cost; }
+    double getCostPerCall() const { return costPerCall; }
+    void setSIMNumber(const char* num) { sim->setNumber(num); }
+    const char* getSIMNumber() const { return sim->getNumber(); }
+    void setBalance(double bal) { acc->setBalance(bal); }
+    double getBalance() const { return acc->getBalance(); }
+    void setContact(const char* n, const char* num) { pb->setContact(n, num); }
+    const char* getContactName() const { return pb->getName(); }
+    const char* getContactNumber() const { return pb->getNumber(); }
+
+    void showAll() {
+        cout << "\n--- Phone Info ---\n";
+        sim->show();
+        pb->show();
+        acc->show();
+        cout << "Cost per call: " << costPerCall << " UAH/min\n";
+    }
+
+    void recharge(double amount) {
+        acc->recharge(amount);
+        cout << "Recharged. ";
+        acc->show();
+    }
+
+    void makeCall(double minutes) {
+        double cost = minutes * costPerCall;
+        cout << "Calling " << pb->getName() << " (" << pb->getNumber() << ") for "
+            << minutes << " min, cost " << cost << " UAH.\n";
+        if (acc->pay(cost))
+            cout << "Call successful.\n";
+        else
+            cout << "Not enough balance!\n";
+    }
+};
+int main() {
+    MobilePhone* phone = new MobilePhone("380970809519", 10.0, "Ivan", "380630467698", 1.5);
+    phone->showAll();
+    phone->makeCall(3);
+    phone->recharge(10);
+    phone->makeCall(8);
+
+    cout << "\nChanging SIM number and contact...\n";
+    phone->setSIMNumber("380991234567");
+    phone->setContact("Oksana", "380971112233");
+    phone->setCostPerCall(2.0);
+    phone->showAll();
+
+    delete phone;
+    return 0;
+}
